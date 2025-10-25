@@ -3,34 +3,178 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Simple E‑Commerce</title>
+  <title>Simple E-Commerce</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; color: #111; }
-    h1 { margin-bottom: .25rem; }
-    .muted { color: #555; margin-top: 0; }
-    form { display: flex; gap: .5rem; margin: 1rem 0; }
-    input, button { padding: .6rem .7rem; font-size: 1rem; }
-    input { border: 1px solid #ccc; border-radius: 6px; }
-    button { background: #111; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    ul { list-style: none; padding: 0; }
-    li { padding: .6rem .8rem; border: 1px solid #eee; border-radius: 8px; margin-bottom: .5rem; display:flex; justify-content:space-between; }
-    .price { color: #0a7; font-weight: 600; }
-    .error { color: #c00; }
+    :root {
+      --bg: #f9fafb;
+      --fg: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --card-bg: #ffffff;
+      --accent: #2563eb;
+      --accent-contrast: #ffffff;
+      --price: #16a34a;
+      --error: #dc2626;
+      --ring: rgba(37, 99, 235, 0.25);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c0f;
+        --fg: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --card-bg: #111316;
+        --accent: #3b82f6;
+        --accent-contrast: #05120d;
+        --price: #4ade80;
+        --error: #ef4444;
+        --ring: rgba(59, 130, 246, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      color: var(--accent-contrast);
+      text-align: center;
+      padding: 2rem 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin-top: 0.25rem;
+      color: rgba(255,255,255,0.85);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 2rem auto;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      padding: 2rem;
+    }
+
+    form {
+      display: flex;
+      gap: .75rem;
+      margin: 1rem 0 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    input, button {
+      padding: .7rem .9rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      transition: all .15s ease;
+    }
+
+    input {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    button {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: translateY(0); }
+
+    #msg {
+      color: var(--error);
+      font-weight: 500;
+      margin: 0.25rem 0 0.75rem;
+    }
+
+    ul { list-style: none; margin-top: 1rem; padding: 0; }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      margin-bottom: .75rem;
+      transition: transform .1s ease, box-shadow .15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    li:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .price {
+      color: var(--price);
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 520px) {
+      main { margin: 1rem; padding: 1.25rem; }
+      form { flex-direction: column; }
+      button { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <h1>Products Details</h1>
-  <p class="muted">List and add products using the API.</p>
+  <header>
+    <h1>🛒 Product Management</h1>
+    <p>View and add products seamlessly</p>
+  </header>
 
-  <form id="addForm">
-    <input id="name" type="text" placeholder="Product name" required />
-    <input id="price" type="number" placeholder="Price" step="0.01" min="0" required />
-    <button type="submit">Add</button>
-  </form>
-  <p id="msg" class="error" role="alert"></p>
+  <main>
+    <form id="addForm">
+      <input id="name" type="text" placeholder="Product name" required />
+      <input id="price" type="number" placeholder="Price" step="0.01" min="0" required />
+      <button type="submit">Add Product</button>
+    </form>
+    <p id="msg" role="alert"></p>
+    <ul id="list"></ul>
+  </main>
 
-  <ul id="list"></ul>
+  <footer>
+    © 2025 Simple E-Commerce — Built with ❤️ using Node.js & Express
+  </footer>
 
   <script>
     const list = document.getElementById('list');
@@ -57,7 +201,7 @@
           name.textContent = `${p.id}. ${p.name}`;
           const price = document.createElement('span');
           price.className = 'price';
-          price.textContent = `$${Number(p.price).toFixed(2)}`;
+          price.textContent = `${Number(p.price).toFixed(2)}`;
           li.appendChild(name);
           li.appendChild(price);
           list.appendChild(li);
